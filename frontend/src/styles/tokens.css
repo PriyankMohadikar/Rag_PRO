@@ -1,38 +1,9 @@
 /*
-  Folio looks like a reading room. The app owns the cool, green half of the colour wheel: frame, text, buttons.
-  Evidence owns the warm half opposite it, so the eye goes to the quoted lines first.
-  Amber, rose and violet never decorate anything. If something is warm, it came from a document.
+  Folio looks like ink on paper with a highlighter. The app is black, white and cool grey, and nothing else.
+  Colour belongs to evidence, so the eye goes to the quoted lines first.
+  Yellow, rose and violet never decorate anything. If something has a colour, it came from a document.
 */
 :root {
-  --frame: #0f3d36;
-  --frame-high: #1a5148;
-  --frame-ink: #e4f3ec;
-  --frame-ink-2: #a3cbbd;
-
-  --ground: #edf4f0;
-  --panel: #ffffff;
-  --sunk: #dfeae4;
-  --line: #c5d7ce;
-  --ink: #12302b;
-  --ink-2: #48645d;
-  --action: #0b7560;
-  --action-ink: #ffffff;
-  --action-soft: #cfe8de;
-  --danger: #b3261e;
-  --paper: #ffffff;
-  --paper-ink: #1d2624;
-  --shade: rgb(13 54 47 / 0.2);
-  --shadow: 13 54 47;
-
-  /* fill: behind text. line: threads and charts, checked for colour-blind separation. */
-  --mark-1: #ffd166;
-  --mark-1-line: #b87400;
-  --mark-2: #ffb8c4;
-  --mark-2-line: #c01f5a;
-  --mark-3: #d5c5ff;
-  --mark-3-line: #7146d1;
-  --mark-ink: #12302b;
-
   /* Interface in the grotesque. The serif is only for a document's own words. */
   --font: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --font-doc: 'Source Serif 4 Variable', Georgia, serif;
@@ -45,28 +16,71 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* .flip takes the other theme's colours, for a section that should stand out from the page around it. */
+:root, :root[data-theme='dark'] .flip {
+  --frame: #17181c;
+  --frame-high: #303238;
+  --frame-ink: #f5f6f7;
+  --frame-ink-2: #adb1ba;
+
+  --ground: #f0f1f4;
+  --panel: #ffffff;
+  --sunk: #e3e5ea;
+  --line: #cdd0d7;
+  --ink: #17181c;
+  --ink-2: #555963;
+  --action: #17181c;
+  --action-ink: #ffffff;
+  --action-soft: #dfe1e7;
+  --danger: #b3261e;
+  --paper: #ffffff;
+  --paper-ink: #1d1e22;
+  --paper-ink-2: #555963;
+  --shade: rgb(23 24 28 / 0.2);
+  --shadow: 23 24 28;
+
+  /* fill: behind text. line: threads and charts, checked for colour-blind separation. */
+  --mark-1: #ffe14d;
+  --mark-1-line: #b87400;
+  --mark-2: #ffb8c4;
+  --mark-2-line: #c01f5a;
+  --mark-3: #d5c5ff;
+  --mark-3-line: #7146d1;
+  --mark-ink: #17181c;
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-  --frame: #071f1b;
-  --frame-high: #143a33;
-  --ground: #102e29;
-  --panel: #173d35;
-  --sunk: #0b2621;
-  --line: #2c574d;
-  --ink: #e3f2eb;
-  --ink-2: #a3c4b8;
-  --action: #5fd6b4;
-  --action-ink: #06231d;
-  --action-soft: #1f5246;
+:root[data-theme='dark'], :root:not([data-theme='dark']) .flip {
+  --frame: #08090a;
+  --frame-high: #2b2d33;
+  --frame-ink: #f5f6f7;
+  --frame-ink-2: #a9adb6;
+
+  --ground: #131417;
+  --panel: #1f2125;
+  --sunk: #0b0c0e;
+  --line: #3a3d45;
+  --ink: #f2f3f5;
+  --ink-2: #adb1ba;
+  --action: #f2f3f5;
+  --action-ink: #131417;
+  --action-soft: #33363d;
   --danger: #ffa49b;
-  --paper: #f7faf8;
-  --shade: rgb(4 24 20 / 0.42);
-  --shadow: 2 14 12;
-  --mark-1-line: #d08a1c;
+  --paper: #f8f8f9;
+  --paper-ink: #1d1e22;
+  --paper-ink-2: #555963;
+  --shade: rgb(8 9 10 / 0.46);
+  --shadow: 0 0 0;
+
+  --mark-1: #ffe14d;
+  --mark-1-line: #d9a514;
+  --mark-2: #ffb8c4;
   --mark-2-line: #e8587e;
+  --mark-3: #d5c5ff;
   --mark-3-line: #9a7bf0;
+  --mark-ink: #17181c;
   color-scheme: dark;
 }
 

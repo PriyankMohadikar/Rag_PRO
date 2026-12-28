@@ -59,7 +59,7 @@
 .s-answer__row:not([data-mark]) { grid-template-columns: minmax(0, 1fr); }
 .s-answer figure { padding: 15px 18px; border-radius: 6px; background: var(--paper); color: var(--paper-ink); box-shadow: inset 5px 0 0 var(--mark-line), 0 0 0 1px var(--line); }
 .s-answer blockquote { margin: 0; font: 400 1rem/1.5 var(--font-doc); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
-.s-answer figcaption { margin-top: 8px; font-size: 0.875rem; color: #48645d; }
+.s-answer figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--paper-ink-2); }
 .s-answer__row > p { display: flex; gap: 12px; align-items: flex-start; font-size: 1.125rem; font-weight: 550; line-height: 1.45; }
 
 @media (max-width: 900px) {

@@ -154,7 +154,7 @@ function Lamp({ x, y, width, height }: LampPosition) {
   return (
     <motion.div
       className="page__lamp" aria-hidden="true" initial={{ opacity: 0, x, y: y - 70 }} animate={{ opacity: 1, x, y }} transition={{ ...glide, opacity: { duration: 0.35 } }}
-      style={{ backgroundImage: `radial-gradient(ellipse ${width}px ${height}px at center, rgb(255 209 102 / 0.13), transparent 55%, var(--shade) 100%)` }}
+      style={{ backgroundImage: `radial-gradient(ellipse ${width}px ${height}px at center, rgb(255 225 77 / 0.13), transparent 55%, var(--shade) 100%)` }}
     />
   )
 }

@@ -10,7 +10,7 @@ export function ThemeToggle({ className = 'icon-button' }: { className?: string 
       onClick={() => {
         document.documentElement.dataset.theme = next
         localStorage.setItem('folio-theme', next)
-        document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = next === 'dark' ? '#071f1b' : '#0f3d36'
+        document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = next === 'dark' ? '#08090a' : '#17181c'
         setTheme(next)
       }}
     >

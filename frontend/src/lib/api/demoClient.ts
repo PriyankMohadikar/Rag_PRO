@@ -124,6 +124,12 @@ export class DemoClient implements FolioClient {
     this.reindex()
   }
 
+  /** Every passage in the library, for the start page's picture of a search. */
+  async listPassages(): Promise<Passage[]> {
+    await this.listDocuments()
+    return [...this.passages.values()].flat()
+  }
+
   async getSource(id: string) {
     const source = this.sources.get(id)
     if (!source) throw new Error('This document is no longer in the library.')

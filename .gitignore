@@ -14,3 +14,6 @@ __pycache__/
 .pytest_cache/
 .pgdata/
 .uploads/
+
+# Design prompts from uberdesigner: a personal copy, not for publishing
+uberdesigner/

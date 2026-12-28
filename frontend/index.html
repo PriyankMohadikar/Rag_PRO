@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#0f3d36" />
+    <meta name="theme-color" content="#17181c" />
     <meta name="description" content="Ask your documents a question and see the exact lines the answer came from." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Folio</title>
@@ -13,7 +13,7 @@
         const saved = localStorage.getItem('folio-theme')
         const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        if (dark) document.querySelector('meta[name=theme-color]').content = '#071f1b'
+        if (dark) document.querySelector('meta[name=theme-color]').content = '#08090a'
       })()
     </script>
   </head>

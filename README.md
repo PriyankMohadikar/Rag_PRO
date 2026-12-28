@@ -134,7 +134,7 @@ similarity compares wording rather than meaning.
 
 ## Design rules
 
-- Green is the app. Warm colours (amber, rose, violet) mark evidence and nothing else.
+- The app is black, white and cool grey. Colour (yellow, rose, violet) marks evidence and nothing else.
 - Three evidence colours at most, checked for colour-blind separation in light and dark.
 - Schibsted Grotesk for the app, Source Serif 4 only for a document's own words.
 - Motion shows where something came from or what changed. It respects the reduced-motion setting.

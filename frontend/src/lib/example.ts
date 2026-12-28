@@ -1,5 +1,5 @@
 import { DemoClient } from './api/demoClient'
-import type { Answer, LibraryDocument } from './api/types'
+import type { Answer, LibraryDocument, Passage } from './api/types'
 
 /**
  * Real questions answered by the in-browser engine on the sample documents.
@@ -13,6 +13,7 @@ const LOOKALIKES = ['How much notice do I give during probation?', 'What is the 
 
 export interface Examples {
   documents: LibraryDocument[]
+  passages: Passage[]
   hero: Answer[]
   rerank: Answer
   lookalikes: Answer[]
@@ -28,9 +29,10 @@ let prepared: Promise<Examples> | null = null
 export function loadExamples(): Promise<Examples> {
   prepared ??= (async () => {
     const documents = await demo.listDocuments()
+    const passages = await demo.listPassages()
     const lookalikes: Answer[] = []
     for (const q of LOOKALIKES) lookalikes.push(await answer(q, false))
-    return { documents, hero: await Promise.all(HERO_QUESTIONS.map((q) => answer(q))), rerank: await answer(RERANK_QUESTION, false), lookalikes }
+    return { documents, passages, hero: await Promise.all(HERO_QUESTIONS.map((q) => answer(q))), rerank: await answer(RERANK_QUESTION, false), lookalikes }
   })().catch((error: unknown) => {
     prepared = null
     throw error
