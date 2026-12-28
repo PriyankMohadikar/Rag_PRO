@@ -1,7 +1,7 @@
 [project]
-name = "folio-cloud-backend"
+name = "memora-backend"
 version = "0.1.0"
-description = "Folio Cloud API: ingestion, hybrid retrieval, reranking and grounded answers."
+description = "Memora API: ingestion, hybrid retrieval, reranking and grounded answers."
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.168,<1",

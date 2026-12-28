@@ -1,11 +1,11 @@
 import { Link } from 'react-router'
-import { useFolio } from '@/app/store'
+import { useMemora } from '@/app/store'
 import './subject.css'
 
 /** Which question is being explained. */
 export function SubjectPicker({ turnId, question }: { turnId: string | null; question: string }) {
-  const turns = useFolio((s) => s.turns)
-  const select = useFolio((s) => s.selectTurn)
+  const turns = useMemora((s) => s.turns)
+  const select = useMemora((s) => s.selectTurn)
   const choices = turns.filter((t) => t.answer && t.answer.kind !== 'clarify')
 
   if (!turnId)

@@ -5,7 +5,7 @@ from pathlib import Path, PurePath
 from uuid import UUID, uuid4
 
 from app.core.config import Settings
-from app.core.errors import FolioError, UploadProblem
+from app.core.errors import MemoraError, UploadProblem
 from app.db.documents import DocumentStore, NewDocument
 from app.providers.embeddings.gemini import Embedder
 from app.providers.storage import FileStorage
@@ -72,7 +72,9 @@ class IngestionService:
         document_id, path = await self._register(None, name, file_type, source)
         error = await self._process(document_id, file_type, source, path)
         if error:
-            raise FolioError(f"{name}: {error}")
+            raise MemoraError(f"{name}: {error}")
+        # Only now that the new edition can be read. The same name with other contents is the edition it replaces.
+        await self._delete_files(await self._documents.delete_older_library(name, document_id))
         return True
 
     async def remove(self, visitor: UUID, document_id: UUID) -> bool:
@@ -132,7 +134,7 @@ class IngestionService:
                 await asyncio.gather(saving, return_exceptions=True)
             await self._documents.finish(document_id, self._embedder.model)
             return None
-        except FolioError as error:
+        except MemoraError as error:
             problem = str(error)
         except Exception:
             logger.exception("Could not read document %s", document_id)

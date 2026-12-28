@@ -17,3 +17,6 @@ __pycache__/
 
 # Design prompts from uberdesigner: a personal copy, not for publishing
 uberdesigner/
+
+# The private project brief: local folders and notes, not for publishing
+FOLIO_CLOUD_HANDOFF.md

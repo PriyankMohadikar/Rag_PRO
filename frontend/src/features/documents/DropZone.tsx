@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
-import { useFolio } from '@/app/store'
+import { useMemora } from '@/app/store'
 import { Icon } from '@/components/Icon'
 import { client } from '@/lib/api/client'
 import { settle } from '@/lib/motion'
@@ -13,8 +13,8 @@ const SHEETS = [
 ]
 
 export function DropZone() {
-  const limits = useFolio((s) => s.limits)
-  const upload = useFolio((s) => s.upload)
+  const limits = useMemora((s) => s.limits)
+  const upload = useMemora((s) => s.upload)
   const input = useRef<HTMLInputElement>(null)
   const depth = useRef(0)
   const [over, setOver] = useState(false)

@@ -19,7 +19,7 @@ export function Lookalikes({ shown }: { shown: Examples | null }) {
         <div className="alike__say">
           <h2>Similar questions can need different answers.</h2>
           <p>
-            Folio reuses an answer when a question comes back in other words. But “during probation” and “after probation” look almost the same and mean seven days or two months. So both questions must also lead to the same lines on the page.
+            Memora reuses an answer when a question comes back in other words. But “during probation” and “after probation” look almost the same and mean seven days or two months. So both questions must also lead to the same lines on the page.
           </p>
         </div>
         <ol className="alike__rows">

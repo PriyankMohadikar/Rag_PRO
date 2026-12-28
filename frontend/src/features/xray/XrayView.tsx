@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { useFolio } from '@/app/store'
+import { useMemora } from '@/app/store'
 import type { Answer, Candidate, Citation, StageId } from '@/lib/api/types'
 import { count, ms, passageName } from '@/lib/format'
 import { easeOut } from '@/lib/motion'
@@ -37,7 +37,7 @@ export default function XrayView() {
 }
 
 function Report({ answer, documentName, isExample }: { answer: Answer; documentName: (id: string) => string; isExample: boolean }) {
-  const openReader = useFolio((s) => s.openReader)
+  const openReader = useMemora((s) => s.openReader)
   const { trace, citations } = answer
   const [picked, setPicked] = useState<Candidate | null>(trace.candidates.find((c) => c.citation) ?? trace.candidates[0] ?? null)
   const total = trace.stages.reduce((sum, s) => sum + s.ms, 0)

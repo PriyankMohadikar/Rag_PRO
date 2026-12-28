@@ -2,7 +2,7 @@ import { chunk, type Line } from '@/lib/engine/chunk'
 import { DemoEngine } from '@/lib/engine/engine'
 import { extractLines } from '@/lib/pdf/extract'
 import { openPdf } from '@/lib/pdf/pdf'
-import type { AnswerEvent, AskOptions, DocumentSource, FolioClient, LibraryDocument, Limits, Passage } from './types'
+import type { AnswerEvent, AskOptions, DocumentSource, MemoraClient, LibraryDocument, Limits, Passage } from './types'
 
 const SAMPLES = [
   { id: 'handbook', name: 'Employee Handbook', file: 'employee-handbook.pdf' },
@@ -16,7 +16,7 @@ const TEXT_PAGE_CHARS = 1500
 class UploadProblem extends Error {}
 
 /** Everything happens in this tab: uploads are never sent anywhere. */
-export class DemoClient implements FolioClient {
+export class DemoClient implements MemoraClient {
   readonly engine = 'demo' as const
   readonly accepts = ['.pdf', '.txt', '.md']
 

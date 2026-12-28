@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { activeTurn, useFolio, type OpenPage } from '@/app/store'
+import { activeTurn, useMemora, type OpenPage } from '@/app/store'
 import { Icon } from '@/components/Icon'
 import { client } from '@/lib/api/client'
 import { PageView } from './PageView'
@@ -14,10 +14,10 @@ interface Props {
 
 /** One page of a document, with the quotes of the current answer marked on it. */
 export function DocumentPage({ open, onTurn, children }: Props) {
-  const doc = useFolio((s) => s.documents.find((d) => d.id === open.documentId))
-  const citations = useFolio((s) => activeTurn(s)?.citations)
-  const activeCitation = useFolio((s) => s.activeCitation)
-  const focusRequest = useFolio((s) => s.focusRequest)
+  const doc = useMemora((s) => s.documents.find((d) => d.id === open.documentId))
+  const citations = useMemora((s) => activeTurn(s)?.citations)
+  const activeCitation = useMemora((s) => s.activeCitation)
+  const focusRequest = useMemora((s) => s.focusRequest)
   const scroller = useRef<HTMLDivElement>(null)
   const handled = useRef(0)
   const { documentId, page } = open

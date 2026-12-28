@@ -1,18 +1,18 @@
 import { motion } from 'motion/react'
-import { activeTurn, useFolio } from '@/app/store'
+import { activeTurn, useMemora } from '@/app/store'
 import { Icon } from '@/components/Icon'
 import { DocumentPage } from '@/features/evidence/DocumentPage'
 import { settle } from '@/lib/motion'
 
 /** The open page, with a tab for each quote of the current answer. */
 export function Evidence() {
-  const open = useFolio((s) => s.open)
-  const documents = useFolio((s) => s.documents)
-  const turn = useFolio(activeTurn)
-  const active = useFolio((s) => s.activeCitation)
-  const showCitation = useFolio((s) => s.showCitation)
-  const openPage = useFolio((s) => s.openPage)
-  const openReader = useFolio((s) => s.openReader)
+  const open = useMemora((s) => s.open)
+  const documents = useMemora((s) => s.documents)
+  const turn = useMemora(activeTurn)
+  const active = useMemora((s) => s.activeCitation)
+  const showCitation = useMemora((s) => s.showCitation)
+  const openPage = useMemora((s) => s.openPage)
+  const openReader = useMemora((s) => s.openReader)
 
   if (!open) return <p className="ask__nopage quiet">Add a document to see its pages here.</p>
   return (

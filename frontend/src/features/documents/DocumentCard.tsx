@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { forwardRef } from 'react'
-import { isWorking, useFolio } from '@/app/store'
+import { isWorking, useMemora } from '@/app/store'
 import { Icon } from '@/components/Icon'
 import type { LibraryDocument } from '@/lib/api/types'
 import { count, fileSize, percent } from '@/lib/format'
@@ -8,8 +8,8 @@ import { settle } from '@/lib/motion'
 import { Thumbnail } from './Thumbnail'
 
 export const DocumentCard = forwardRef<HTMLLIElement, { doc: LibraryDocument }>(function DocumentCard({ doc }, ref) {
-  const openReader = useFolio((s) => s.openReader)
-  const remove = useFolio((s) => s.removeDocument)
+  const openReader = useMemora((s) => s.openReader)
+  const remove = useMemora((s) => s.removeDocument)
   const working = isWorking(doc)
   const ready = doc.status === 'ready'
 

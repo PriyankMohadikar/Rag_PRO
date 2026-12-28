@@ -1,7 +1,7 @@
 import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { useRef } from 'react'
 
-const BEFORE = 'An answer is only useful if you can check it. Folio ties every sentence to'
+const BEFORE = 'An answer is only useful if you can check it. Memora ties every sentence to'
 const LIT = 'the exact line it came from.'
 const AFTER = 'A claim without a source is left out.'
 

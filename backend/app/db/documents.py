@@ -103,6 +103,11 @@ class DocumentStore:
             "select id, status, embedding_model, storage_path from folio.documents where session_id is null and sha256 = $1", sha256)
         return tuple(row) if row else None
 
+    async def delete_older_library(self, name: str, keep: UUID) -> list[str]:
+        rows = await self._pool.fetch(
+            "delete from folio.documents where session_id is null and name = $1 and id <> $2 returning storage_path", name, keep)
+        return [r["storage_path"] for r in rows]
+
     async def delete_library(self, document_id: UUID) -> None:
         await self._pool.execute("delete from folio.documents where id = $1 and session_id is null", document_id)
 

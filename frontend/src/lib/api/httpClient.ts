@@ -1,12 +1,12 @@
 import { readEvents } from './sse'
-import type { AnswerEvent, AskOptions, DocumentSource, FolioClient, LibraryDocument, Limits } from './types'
+import type { AnswerEvent, AskOptions, DocumentSource, MemoraClient, LibraryDocument, Limits } from './types'
 
 const POLL_MS = 800
 /** The server looks at the last few at most. */
 const RECENT_QUESTIONS = 10
 
 /** Talks to the FastAPI backend. Endpoints are listed in docs/API_CONTRACT.md. */
-export class HttpClient implements FolioClient {
+export class HttpClient implements MemoraClient {
   readonly engine = 'server' as const
   readonly accepts = ['.pdf', '.docx', '.txt', '.md']
   private readonly fileTypes = new Map<string, LibraryDocument['fileType']>()
@@ -92,6 +92,7 @@ function problem(status: number, body: { detail?: unknown } | null): Error {
 }
 
 function sessionId(): string {
+  // The app's first name. Renaming the key would cut visitors off from what they uploaded.
   const key = 'folio-session'
   let id = localStorage.getItem(key)
   if (!id) {

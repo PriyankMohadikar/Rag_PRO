@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import type { RenderTask } from 'pdfjs-dist'
 import { useEffect, useRef, useState } from 'react'
-import type { FolioClient } from '@/lib/api/types'
+import type { MemoraClient } from '@/lib/api/types'
 import { openDocument } from '@/lib/pdf/documents'
 import { locate, type Box } from '@/lib/pdf/locate'
 import { glide } from '@/lib/motion'
@@ -14,7 +14,7 @@ export interface PageMark {
 }
 
 interface Props {
-  client: FolioClient
+  client: MemoraClient
   documentId: string
   page: number
   marks: PageMark[]

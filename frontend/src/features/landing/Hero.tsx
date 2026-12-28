@@ -53,7 +53,7 @@ export function Hero({ shown, failed, nameOf }: Props) {
       </h1>
 
       <div className="hero__say">
-        <p className="hero__lede">Ask your documents a question. Folio replies in a sentence or two and lights up the exact lines it came from.</p>
+        <p className="hero__lede">Ask your documents a question. Memora replies in a sentence or two and lights up the exact lines it came from.</p>
         <Link to="/ask" className="button hero__go">Ask a question</Link>
         <div className="hero__try">
           <div className="hero__questions" role="group" aria-label="Example questions">

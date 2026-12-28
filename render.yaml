@@ -1,7 +1,7 @@
 # Render Blueprint for the API. In Render: New > Blueprint, then pick this repository.
 services:
   - type: web
-    name: folio-cloud-api
+    name: memora-api
     runtime: python
     plan: free
     # Next to a Supabase project in ap-southeast-1 (Singapore). Keep the two in the same place.
@@ -27,7 +27,7 @@ services:
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
-      # The Vercel address, such as https://folio-cloud.vercel.app
+      # The Vercel address, such as https://memora.vercel.app
       - key: CORS_ORIGINS
         sync: false
       # Start with 0, ask one question, and use the number the API then writes to its log.

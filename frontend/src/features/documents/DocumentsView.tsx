@@ -1,15 +1,15 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useFolio } from '@/app/store'
+import { useMemora } from '@/app/store'
 import { client } from '@/lib/api/client'
 import { DocumentCard } from './DocumentCard'
 import { DropZone } from './DropZone'
 import './documents.css'
 
 export default function DocumentsView() {
-  const documents = useFolio((s) => s.documents)
-  const state = useFolio((s) => s.libraryState)
-  const limits = useFolio((s) => s.limits)
-  const loadLibrary = useFolio((s) => s.loadLibrary)
+  const documents = useMemora((s) => s.documents)
+  const state = useMemora((s) => s.libraryState)
+  const limits = useMemora((s) => s.limits)
+  const loadLibrary = useMemora((s) => s.loadLibrary)
   const yours = documents.filter((d) => d.origin === 'yours')
   const samples = documents.filter((d) => d.origin === 'library')
 

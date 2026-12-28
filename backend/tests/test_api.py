@@ -178,6 +178,19 @@ async def test_seeding_twice_adds_nothing(services):
     assert not await services.ingestion.add_to_library("Travel", path)
 
 
+async def test_a_new_edition_replaces_the_old_one(api, services, tmp_path):
+    path = tmp_path / "rules.md"
+    ids = []
+    for hour in ("nine", "ten"):
+        path.write_text(f"# Garden rules\n\nThe garden gate closes at {hour} in the evening on every day of the week.\n")
+        assert await services.ingestion.add_to_library("Garden rules", path)
+        documents = (await api.get("/documents")).json()
+        assert len(documents) == 4, "the three samples and one edition"
+        ids += [d["id"] for d in documents if d["name"] == "Garden rules"]
+    assert len(set(ids)) == 2
+    await services.pool.execute("delete from folio.documents where id = $1", uuid.UUID(ids[1]))
+
+
 async def test_bad_requests_are_explained(api):
     assert (await api.get("/documents", headers={"X-Session-Id": "me"})).status_code == 422
     long = await api.post("/ask", json={"question": "x" * 501})

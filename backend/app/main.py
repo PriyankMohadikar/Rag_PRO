@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes import ask, documents, health
 from app.core.config import Settings, get_settings
 from app.core.container import Container, open_container
-from app.core.errors import FolioError, RateLimited
+from app.core.errors import MemoraError, RateLimited
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -34,13 +34,13 @@ def create_app(settings: Settings | None = None,
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
 
-    app = FastAPI(title="Folio Cloud", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Memora", version="0.1.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins, allow_methods=["GET", "POST", "DELETE"],
                        allow_headers=["Content-Type", "X-Session-Id", "Range"], max_age=3600,
                        expose_headers=["Accept-Ranges", "Content-Length", "Content-Range"])
 
-    @app.exception_handler(FolioError)
-    async def folio_error(_: Request, error: FolioError) -> JSONResponse:
+    @app.exception_handler(MemoraError)
+    async def memora_error(_: Request, error: MemoraError) -> JSONResponse:
         headers = {"Retry-After": str(error.retry_after)} if isinstance(error, RateLimited) else None
         return JSONResponse({"detail": str(error)}, error.status_code, headers)
 

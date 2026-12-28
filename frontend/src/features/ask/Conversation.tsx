@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { useFolio, type Turn } from '@/app/store'
+import { useMemora, type Turn } from '@/app/store'
 import type { Citation } from '@/lib/api/types'
 import { count, ms, passageName } from '@/lib/format'
 import { settle } from '@/lib/motion'
@@ -20,11 +20,11 @@ const SUGGESTIONS = [
 ]
 
 export function Conversation() {
-  const turns = useFolio((s) => s.turns)
-  const ask = useFolio((s) => s.ask)
-  const state = useFolio((s) => s.libraryState)
-  const loadLibrary = useFolio((s) => s.loadLibrary)
-  const hasSamples = useFolio((s) => s.documents.some((d) => d.origin === 'library'))
+  const turns = useMemora((s) => s.turns)
+  const ask = useMemora((s) => s.ask)
+  const state = useMemora((s) => s.libraryState)
+  const loadLibrary = useMemora((s) => s.loadLibrary)
+  const hasSamples = useMemora((s) => s.documents.some((d) => d.origin === 'library'))
   const scroller = useRef<HTMLDivElement>(null)
   const seen = useRef(turns.length)
   const count = turns.length
@@ -80,14 +80,14 @@ const isNarrow = () => matchMedia('(max-width: 900px)').matches
 
 function TurnView({ turn }: { turn: Turn }) {
   const navigate = useNavigate()
-  const active = useFolio((s) => s.activeTurnId === turn.id)
-  const activeCitation = useFolio((s) => s.activeCitation)
-  const documents = useFolio((s) => s.documents)
-  const showCitation = useFolio((s) => s.showCitation)
-  const selectTurn = useFolio((s) => s.selectTurn)
-  const openPage = useFolio((s) => s.openPage)
-  const openReader = useFolio((s) => s.openReader)
-  const ask = useFolio((s) => s.ask)
+  const active = useMemora((s) => s.activeTurnId === turn.id)
+  const activeCitation = useMemora((s) => s.activeCitation)
+  const documents = useMemora((s) => s.documents)
+  const showCitation = useMemora((s) => s.showCitation)
+  const selectTurn = useMemora((s) => s.selectTurn)
+  const openPage = useMemora((s) => s.openPage)
+  const openReader = useMemora((s) => s.openReader)
+  const ask = useMemora((s) => s.ask)
   const trace = turn.answer?.trace
   const reused = trace?.cache.outcome === 'exact' || trace?.cache.outcome === 'similar'
   const closest = turn.answer?.kind === 'not-found' ? turn.answer.trace.candidates.filter((c) => c.rerankScore >= WORTH_SHOWING).slice(0, 2) : []

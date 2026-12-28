@@ -8,7 +8,7 @@ import sys
 
 from app.core.config import REPO_DIR, get_settings
 from app.core.container import open_container
-from app.core.errors import FolioError
+from app.core.errors import MemoraError
 from app.db.migrate import migrate
 from app.providers.storage import SupabaseStorage
 
@@ -43,5 +43,5 @@ async def main() -> None:
 if __name__ == "__main__":
     try:
         asyncio.run(main())
-    except FolioError as error:
+    except MemoraError as error:
         sys.exit(str(error))

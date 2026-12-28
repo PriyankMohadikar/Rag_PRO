@@ -14,7 +14,7 @@ export default function Landing() {
   const [shown, setShown] = useState<Examples | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
-    document.title = 'Folio: answers with the page they came from'
+    document.title = 'Memora: answers with the page they came from'
     loadExamples().then(setShown, () => setFailed(true))
   }, [])
   const nameOf = (id: string) => shown?.documents.find((d) => d.id === id)?.name ?? ''

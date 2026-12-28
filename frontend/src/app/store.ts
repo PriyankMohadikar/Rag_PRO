@@ -20,7 +20,7 @@ export interface OpenPage {
   page: number
 }
 
-interface FolioState {
+interface MemoraState {
   documents: LibraryDocument[]
   libraryState: 'loading' | 'ready' | 'failed'
   limits: Limits | null
@@ -51,7 +51,7 @@ const FOLLOW_MS = 2000
 let uploads: Promise<void> = Promise.resolve()
 const cancels = new Map<string, AbortController>()
 
-export const useFolio = create<FolioState>((set, get) => {
+export const useMemora = create<MemoraState>((set, get) => {
   const patchTurn = (id: string, change: Partial<Turn>) =>
     set((s) => ({ turns: s.turns.map((t) => (t.id === id ? { ...t, ...change } : t)) }))
 
@@ -226,7 +226,7 @@ export const useFolio = create<FolioState>((set, get) => {
   }
 })
 
-export const activeTurn = (s: FolioState) => s.turns.find((t) => t.id === s.activeTurnId) ?? null
+export const activeTurn = (s: MemoraState) => s.turns.find((t) => t.id === s.activeTurnId) ?? null
 
 export const isWorking = (d: LibraryDocument) => d.status !== 'ready' && d.status !== 'failed'
 

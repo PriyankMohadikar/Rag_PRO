@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from uuid import UUID, uuid4
 
 from app.core.config import Settings
-from app.core.errors import FolioError
+from app.core.errors import MemoraError
 from app.providers.llm.router import ModelRouter
 from app.schemas.api import (
     Answer, AnswerEvent, AnswerSegment, CacheDecision, Candidate, Citation, DoneEvent, ErrorEvent, Passage, SegmentEvent,
@@ -39,7 +39,7 @@ class Assistant:
         try:
             async for event in self._ask(question, history, visitor, skip_cache):
                 yield event
-        except FolioError as error:
+        except MemoraError as error:
             yield ErrorEvent(detail=str(error))
         except Exception:
             logger.exception("Could not answer")

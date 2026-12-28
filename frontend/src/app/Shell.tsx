@@ -6,7 +6,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { Wordmark } from '@/components/Wordmark'
 import { Reader } from '@/features/evidence/Reader'
 import { settle } from '@/lib/motion'
-import { isWorking, useFolio } from './store'
+import { isWorking, useMemora } from './store'
 import './shell.css'
 
 const SECTIONS: { path: string; label: string; icon: IconName }[] = [
@@ -20,17 +20,17 @@ export default function Shell() {
   const { pathname } = useLocation()
   const outlet = useOutlet()
   const navigate = useNavigate()
-  const loadLibrary = useFolio((s) => s.loadLibrary)
-  const upload = useFolio((s) => s.upload)
-  const reading = useFolio((s) => s.documents.filter(isWorking).length)
+  const loadLibrary = useMemora((s) => s.loadLibrary)
+  const upload = useMemora((s) => s.upload)
+  const reading = useMemora((s) => s.documents.filter(isWorking).length)
   const depth = useRef(0)
   const [dropping, setDropping] = useState(false)
 
   useEffect(() => {
-    if (useFolio.getState().libraryState !== 'ready') void loadLibrary()
+    if (useMemora.getState().libraryState !== 'ready') void loadLibrary()
   }, [loadLibrary])
   useEffect(() => {
-    document.title = `${SECTIONS.find((s) => s.path === pathname)?.label ?? 'Folio'}, Folio`
+    document.title = `${SECTIONS.find((s) => s.path === pathname)?.label ?? 'Memora'}, Memora`
   }, [pathname])
 
   const drag = (change: number) => (e: DragEvent) => {

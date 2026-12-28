@@ -124,7 +124,7 @@ def build(filename, doc):
     pdf.addPageTemplates(PageTemplate("page", [frame], onPage=furniture))
 
     story = [Spacer(1, 42 * mm), Paragraph(title, TITLE), Paragraph(subtitle, SUB), Spacer(1, 12 * mm),
-             Paragraph("This is a fictional document written for the Folio Cloud demo.", SUB), PageBreak()]
+             Paragraph("This is a fictional document written for the Memora demo.", SUB), PageBreak()]
     for i, (heading, subs) in enumerate(sections):
         if i:
             story.append(Spacer(1, 7 * mm))

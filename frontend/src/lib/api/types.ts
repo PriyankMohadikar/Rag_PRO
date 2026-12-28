@@ -126,7 +126,7 @@ export interface Limits {
   answerModel: string | null
 }
 
-export interface FolioClient {
+export interface MemoraClient {
   engine: 'demo' | 'server'
   /** File extensions the upload box accepts, with the dot. */
   accepts: string[]

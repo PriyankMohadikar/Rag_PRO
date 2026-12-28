@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { useFolio } from '@/app/store'
+import { useMemora } from '@/app/store'
 import { Icon } from '@/components/Icon'
 import { count } from '@/lib/format'
 
 export function Composer() {
   const [text, setText] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
-  const ask = useFolio((s) => s.ask)
-  const busy = useFolio((s) => s.turns.at(-1)?.status === 'working')
-  const hasTurns = useFolio((s) => s.turns.length > 0)
-  const state = useFolio((s) => s.libraryState)
-  const readable = useFolio((s) => s.documents.filter((d) => d.status === 'ready').length)
+  const ask = useMemora((s) => s.ask)
+  const busy = useMemora((s) => s.turns.at(-1)?.status === 'working')
+  const hasTurns = useMemora((s) => s.turns.length > 0)
+  const state = useMemora((s) => s.libraryState)
+  const readable = useMemora((s) => s.documents.filter((d) => d.status === 'ready').length)
   const canAsk = state === 'ready' && !busy && text.trim().length > 0
 
   useEffect(() => {

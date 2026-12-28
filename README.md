@@ -1,4 +1,4 @@
-# Folio Cloud
+# Memora
 
 Ask your documents a question and see the exact lines the answer came from.
 
@@ -105,7 +105,7 @@ backend/
     services/          ingestion, retrieval, generation, and the assistant that joins them
   scripts/setup.py     prepares a new Supabase project
   tests/
-supabase/migrations/   tables and the hybrid search function, in their own "folio" schema
+supabase/migrations/   tables and the hybrid search function, in their own schema, "folio" (the app's first name)
 frontend/src/
   app/                 routes, navigation and state
   components/          icons, wordmark, theme switch

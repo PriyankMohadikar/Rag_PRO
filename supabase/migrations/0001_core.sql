@@ -1,9 +1,9 @@
--- Folio Cloud core schema: documents, their passages, and hybrid search.
+-- Memora core schema: documents, their passages, and hybrid search.
 
 create schema if not exists extensions;
 create extension if not exists vector with schema extensions;
 
--- A schema of its own, so Folio can share a Supabase project with other apps. Supabase's
+-- A schema of its own, so Memora can share a Supabase project with other apps. Supabase's
 -- public API only serves the "public" schema, so nothing here is reachable through it.
 create schema if not exists folio;
 
