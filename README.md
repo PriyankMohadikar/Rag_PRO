@@ -63,7 +63,8 @@ by itself, and the real reranker. Only the embedding and language models are sta
 5. **Answer.** The model sees the best 5 as labelled sentences. It names its evidence first and then
    writes, so each word appears on screen already tied to its source. It never types
    a quote, so every highlight is word for word. A claim without evidence is dropped, and a number
-   its evidence doesn't contain is replaced by the source's own sentence.
+   its evidence doesn't contain is replaced by the source's own sentence. If one passage is clearly the best
+   match and the model leaves it out, or finds no answer, its own words are added.
 
 If a model is rate limited or fails, the next one takes over: Groq, then OpenRouter, then Gemini.
 

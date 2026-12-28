@@ -11,7 +11,7 @@ from app.providers.llm.openai_compatible import OpenAICompatibleModel
 from app.providers.llm.router import ModelRouter, build_routers
 from app.services.generation.answer import write_answer
 from app.services.generation.rewrite import rewrite
-from app.services.retrieval.search import Hit
+from app.services.retrieval.search import Hit, clear_winner
 
 from .fakes import ScriptedModel
 
@@ -55,6 +55,27 @@ async def test_a_sentence_that_mixes_two_sources_keeps_both():
     result = await written(reply(("You get 26 days of leave and 6 weeks of sick pay.", ["A1", "B1"])))
     assert [(s.text, s.citation) for s in result.segments] == [
         ("You get 26 days of leave.", 1), ("Sick leave is paid for six weeks.", 2)]
+
+
+async def test_a_sentence_that_leans_on_the_one_before_is_quoted_with_it():
+    trips = [hit("Trips under 500 euros need no approval. Anything above that needs your lead's approval. Book early.", "Approval")]
+    router = ModelRouter([ScriptedModel(reply(("Above 500 euros you need approval.", ["A2"])))])
+    result = [w async for w in write_answer("Do I need approval?", trips, router)][-1]
+    assert [s.text for s in result.segments] == ["Above 500 euros you need approval."]
+    assert result.citations[0].quote == "Trips under 500 euros need no approval. Anything above that needs your lead's approval."
+
+
+def scored(*scores: float) -> list[Hit]:
+    hits = [hit(f"Rule {i}.") for i in range(len(scores))]
+    for h, score in zip(hits, scores):
+        h.rerank_score = score
+    return hits
+
+
+def test_only_a_passage_far_ahead_of_the_rest_is_a_clear_winner():
+    assert clear_winner(alone := scored(0.95, 0.0)) is alone[0]
+    assert clear_winner(scored(0.99, 0.83)) is None, "two similar rules"
+    assert clear_winner(scored(0.04, 0.0)) is None and clear_winner([]) is None
 
 
 async def test_the_same_evidence_is_cited_once():

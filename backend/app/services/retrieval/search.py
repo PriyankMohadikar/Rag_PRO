@@ -7,6 +7,11 @@ from app.core.config import Settings
 from app.db.pool import to_vector
 from app.providers.embeddings.gemini import Embedder
 from app.providers.rerank.base import Reranker
+from app.services.ingestion.chunk import sentences
+
+# One passage is the clear winner when it scores at least this much and the next one at most that much.
+CLEAR_SCORE = 0.5
+CLEAR_NEXT = 0.1
 
 
 @dataclass
@@ -58,3 +63,20 @@ class Retriever:
         for i, hit in enumerate(ranked):
             hit.rerank_rank = i + 1
         return ranked
+
+    async def best_words(self, question: str, hit: Hit) -> str:
+        """The two neighbouring sentences that fit the question best. A rule and its exception usually sit side by side."""
+        split = sentences(hit.content)
+        pairs = [" ".join(split[i : i + 2]) for i in range(max(1, len(split) - 1))]
+        if len(pairs) == 1:
+            return pairs[0]
+        heading = " > ".join(hit.heading_path)
+        scores = await self._reranker.score(question, [f"{heading}\n{p}" for p in pairs])
+        return pairs[scores.index(max(scores))]
+
+
+def clear_winner(ranked: list[Hit]) -> Hit | None:
+    """The best passage, if nothing else comes close. Two similar rules both score high, and then this is None."""
+    if not ranked or ranked[0].rerank_score < CLEAR_SCORE:
+        return None
+    return ranked[0] if len(ranked) == 1 or ranked[1].rerank_score <= CLEAR_NEXT else None

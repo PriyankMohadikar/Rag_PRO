@@ -1,4 +1,4 @@
-.docpage { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; }
+.docpage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; }
 .docpage__bar { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px 8px 30px; }
 .docpage__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .docpage__turn { display: flex; align-items: center; gap: 2px; color: var(--ink-2); white-space: nowrap; }

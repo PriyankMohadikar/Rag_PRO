@@ -1,12 +1,15 @@
 import asyncio
 import json
+import re
 import uuid
 
 import pytest
 
+from app.providers.llm.router import ModelRouter
 from app.services.cache import Entry, same_question
 
 from .conftest import SAMPLES
+from .fakes import ScriptedModel
 
 GARDEN = b"# Garden rules\n\nThe garden gate closes at nine in the evening on every day of the week.\n"
 
@@ -53,8 +56,50 @@ async def test_answer_has_exact_quotes_and_a_full_trace(api, models):
     assert events[-2]["citation"] == citation
 
 
+HOTEL = "Do I need approval before I book a hotel?"
+
+
+def label(messages, words: str) -> str:
+    """The label a sentence was given in the text sent to the model."""
+    return re.search(rf"\[([A-Z]\d+)\] {words}", messages[-1]["content"])[1]
+
+
+class HotelOnly(ScriptedModel):
+    """Cites the hotel rule and passes over the wider one, as the real model did."""
+
+    async def complete(self, messages, *, max_tokens):
+        cite = label(messages, "If nothing suitable")
+        self.replies = [json.dumps({"answer": [{"cite": [cite], "text": "Ask your team lead if nothing suitable is under the limit."}]})]
+        return await super().complete(messages, max_tokens=max_tokens)
+
+
+async def test_a_clearly_best_passage_the_model_skipped_is_quoted(api, services):
+    services.assistant._answer_router = ModelRouter([HotelOnly("")])
+    events = await ask(api, HOTEL)
+    answer = events[-1]["answer"]
+    assert [c["headingPath"][-1] for c in answer["citations"]] == ["2.1 Hotels", "1.1 Approval"]
+    added = answer["segments"][1]
+    assert added["text"] == answer["citations"][1]["quote"] and "less than 500 euros" in added["text"] and "Anything above that" in added["text"]
+    assert [e["index"] for e in events if e["type"] == "segment"][-1] == 1, "it is streamed like the rest"
+    assert answer["trace"]["llmCalls"] == 1
+
+
+async def test_a_model_that_finds_nothing_still_shows_a_clearly_best_passage(api, models):
+    models(answer=['{"answer": []}'])
+    events = await ask(api, HOTEL)
+    answer = events[-1]["answer"]
+    assert "don’t say this outright" in answer["segments"][0]["text"] and answer["segments"][0]["citation"] is None
+    assert [c["headingPath"][-1] for c in answer["citations"]] == ["1.1 Approval"]
+    assert [e["index"] for e in events if e["type"] == "segment"] == [0, 1]
+
+
+async def test_finding_nothing_stays_an_honest_answer(api, models):
+    models(answer=['{"answer": []}'])
+    answer = (await ask(api, "Who is the chief executive?"))[-1]["answer"]
+    assert answer["kind"] == "not-found" and not answer["citations"]
+
+
 async def test_model_failure_reaches_the_visitor_as_a_sentence(api, services):
-    from app.providers.llm.router import ModelRouter
     services.assistant._answer_router = ModelRouter([])
     events = await ask(api, "Which warranty covers the sensor cable?")
     assert events[-1]["type"] == "error" and "Try again" in events[-1]["detail"]

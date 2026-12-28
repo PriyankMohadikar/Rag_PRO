@@ -14,13 +14,14 @@ from app.schemas.api import (
 )
 
 from .cache import AnswerCache, CachedAnswer, Entry, same_question
-from .generation.answer import Written, write_answer
+from .generation.answer import Written, quote_source, write_answer
 from .generation.rewrite import Rewrite, rewrite
-from .retrieval.search import Hit, Retriever
+from .retrieval.search import Hit, Retriever, clear_winner
 
 logger = logging.getLogger(__name__)
 
 NOT_FOUND = "Your documents don’t answer this. Nothing in them covers the question."
+CLOSEST = "Your documents don’t say this outright. The closest passage says:"
 
 
 class Assistant:
@@ -104,6 +105,15 @@ class Assistant:
                     if i >= len(shown) or event != shown[i]:
                         yield event
                 shown = now
+            # Models skip a rule that is worded more widely than the question, such as one about trips when asked about
+            # a hotel. No wording of the prompt changed that, so the source speaks for itself.
+            best = clear_winner(hits)
+            if best and all(c.passage_id != best.id for c in written.citations):
+                if not written.segments:
+                    written.segments.append(AnswerSegment(text=CLOSEST, citation=None))
+                quote_source(written, best, await self._retriever.best_words(asked.question, best))
+                for event in _segments(written.segments, written.citations)[len(shown):]:
+                    yield event
         run.llm_calls += 1
         run.tokens += written.tokens
         content = _content("answer" if written.segments else "not-found", written if written.segments else _plain(NOT_FOUND), hits, searched)

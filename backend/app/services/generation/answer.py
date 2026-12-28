@@ -16,6 +16,8 @@ from .numbers import numbers
 # The viewer has three highlighter colours.
 MAX_CITATIONS = 3
 MAX_QUOTED_SENTENCES = 3
+# "Anything above that needs approval" says nothing without the sentence before it.
+_LEANS_BACK = re.compile(r"\b(that|this|these|those|it|they|them|above|below|otherwise)\b", re.I)
 
 _SYSTEM = """You answer questions about a set of documents, using only the labelled sentences you are given.
 
@@ -121,7 +123,11 @@ def _build(items: list, question: str, hits: list[Hit], split: list[list[str]]) 
         for i, (passage, first, last) in enumerate(evidence):
             hit = hits[passage]
             quote = " ".join(split[passage][first : last + 1])
-            proven = numbers(body) <= numbers(f"{quote} {' '.join(hit.heading_path)} {question}")
+            stated = numbers(f"{' '.join(hit.heading_path)} {question}")
+            proven = numbers(body) <= stated | numbers(quote)
+            if not proven and first > 0 and last - first + 1 < MAX_QUOTED_SENTENCES and _LEANS_BACK.search(split[passage][first]):
+                quote = f"{split[passage][first - 1]} {quote}"
+                proven = numbers(body) <= stated | numbers(quote)
             if i == 0 and proven:
                 _add(written, hit, quote, body)
                 break
@@ -129,6 +135,11 @@ def _build(items: list, question: str, hits: list[Hit], split: list[list[str]]) 
             # The sources' own words are always right, and quoting each keeps both halves of the answer.
             _add(written, hit, quote, quote)
     return written
+
+
+def quote_source(written: Written, hit: Hit, quote: str) -> None:
+    """Adds a passage's own words as one more sentence of the answer."""
+    _add(written, hit, quote, quote)
 
 
 def _add(written: Written, hit: Hit, quote: str, text: str) -> None:
