@@ -19,6 +19,7 @@
 .shelf h2 span { font-size: 1rem; font-weight: 450; letter-spacing: 0; }
 .shelf > p { margin-top: 4px; }
 .shelf ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 26px 20px; margin-top: 18px; }
+.shelf__waking { margin-top: 28px; }
 .shelf__problem { margin-top: 24px; display: flex; align-items: center; gap: 16px; }
 
 .doc { position: relative; min-width: 0; }

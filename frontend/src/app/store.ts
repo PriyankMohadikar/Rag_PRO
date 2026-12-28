@@ -22,7 +22,8 @@ export interface OpenPage {
 
 interface MemoraState {
   documents: LibraryDocument[]
-  libraryState: 'loading' | 'ready' | 'failed'
+  /** `waking` once loading takes so long that a free server must have been asleep. */
+  libraryState: 'loading' | 'waking' | 'ready' | 'failed'
   limits: Limits | null
   turns: Turn[]
   /** The answer whose evidence is on the desk. */
@@ -46,6 +47,12 @@ interface MemoraState {
 }
 
 const FOLLOW_MS = 2000
+const WAKING_AFTER_MS = 4000
+/** A server that is starting can refuse the first requests. It takes about a minute. */
+const RETRY_MS = 5000
+const KEEP_TRYING_MS = 150_000
+
+let loading: Promise<void> | null = null
 
 /** Large files go up one after the other, so each one's progress keeps moving. */
 let uploads: Promise<void> = Promise.resolve()
@@ -75,6 +82,35 @@ export const useMemora = create<MemoraState>((set, get) => {
     const fresh = await client.listDocuments().catch(() => [])
     set((s) => ({ documents: s.documents.map((d) => (cancels.has(d.id) ? d : (fresh.find((f) => f.id === d.id) ?? d))) }))
     void follow()
+  }
+
+  const load = async () => {
+    set({ libraryState: 'loading' })
+    const slow = setTimeout(() => set({ libraryState: 'waking' }), WAKING_AFTER_MS)
+    const giveUpAt = Date.now() + KEEP_TRYING_MS
+    try {
+      for (;;) {
+        try {
+          const [loaded, limits] = await Promise.all([client.listDocuments(), client.getLimits()])
+          clearTimeout(slow)
+          const first = loaded.find((d) => d.status === 'ready')
+          set((s) => ({
+            documents: loaded,
+            limits,
+            libraryState: 'ready',
+            open: s.open ?? (first ? { documentId: first.id, page: 1 } : null),
+          }))
+          void follow()
+          return
+        } catch (error) {
+          if (Date.now() + RETRY_MS > giveUpAt) throw error
+          await new Promise((r) => setTimeout(r, RETRY_MS))
+        }
+      }
+    } catch {
+      clearTimeout(slow)
+      set({ libraryState: 'failed' })
+    }
   }
 
   const startUpload = (file: File) => {
@@ -134,21 +170,10 @@ export const useMemora = create<MemoraState>((set, get) => {
     open: null,
     reader: null,
 
-    async loadLibrary() {
-      set({ libraryState: 'loading' })
-      try {
-        const [loaded, limits] = await Promise.all([client.listDocuments(), client.getLimits()])
-        const first = loaded.find((d) => d.status === 'ready')
-        set((s) => ({
-          documents: loaded,
-          limits,
-          libraryState: 'ready',
-          open: s.open ?? (first ? { documentId: first.id, page: 1 } : null),
-        }))
-        void follow()
-      } catch {
-        set({ libraryState: 'failed' })
-      }
+    loadLibrary() {
+      // The start page already asks for it, so the server is awake by the time somebody has a question.
+      loading ??= load().finally(() => (loading = null))
+      return loading
     },
 
     upload(files) {

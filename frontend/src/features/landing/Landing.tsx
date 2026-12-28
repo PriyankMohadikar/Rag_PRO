@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { useMemora } from '@/app/store'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Wordmark } from '@/components/Wordmark'
 import { client } from '@/lib/api/client'
@@ -15,6 +16,7 @@ export default function Landing() {
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     document.title = 'Memora: answers with the page they came from'
+    if (useMemora.getState().libraryState !== 'ready') void useMemora.getState().loadLibrary()
     loadExamples().then(setShown, () => setFailed(true))
   }, [])
   const nameOf = (id: string) => shown?.documents.find((d) => d.id === id)?.name ?? ''

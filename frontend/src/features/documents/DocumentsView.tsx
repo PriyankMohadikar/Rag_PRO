@@ -20,6 +20,7 @@ export default function DocumentsView() {
         <p className="view__lede">Every question is answered from these, and nothing else.</p>
         <DropZone />
 
+        {state === 'waking' && <p className="shelf__waking quiet" role="status">The server is waking up. Your documents appear here in about a minute.</p>}
         {state === 'failed' && (
           <div className="shelf__problem" role="alert">
             <p>Your documents didn’t load.</p>

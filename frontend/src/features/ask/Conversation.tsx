@@ -44,9 +44,10 @@ export function Conversation() {
         {count === 0 ? (
           <div className="opening">
             <h1>Ask, and see the page it came from.</h1>
+            {state === 'waking' && <p role="status">The server is waking up. That takes about a minute, and only for the first visitor in a while.</p>}
             {state === 'failed' && (
               <div className="turn__failed" role="alert">
-                <p>Your documents didn’t load. The server may be waking up, which takes about a minute.</p>
+                <p>Your documents didn’t load. The server isn’t answering right now.</p>
                 <button type="button" className="button button--small" onClick={() => void loadLibrary()}>Try again</button>
               </div>
             )}

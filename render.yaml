@@ -7,9 +7,10 @@ services:
     # Next to a Supabase project in ap-southeast-1 (Singapore). Keep the two in the same place.
     region: singapore
     rootDir: backend
-    # The reranker model is downloaded now, so a server waking from sleep doesn't have to.
-    buildCommand: uv sync --frozen --no-dev && uv run --no-dev python -m scripts.download_model
-    startCommand: uv run --no-dev uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # The reranker model is downloaded and Python's files are compiled now, so a server waking from sleep
+    # doesn't have to. Its disk goes back to this state every time.
+    buildCommand: uv sync --frozen --no-dev --compile-bytecode && uv run --no-sync python -m compileall -q app && uv run --no-sync python -m scripts.download_model
+    startCommand: uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION

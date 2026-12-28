@@ -27,12 +27,13 @@ def create_app(settings: Settings | None = None,
         async with open_services(settings) as container:
             app.state.container = container
             await container.documents.fail_interrupted()
-            # Loading the reranker takes a few seconds, so don't leave that to the first question.
-            tasks = [asyncio.create_task(_warm_up(container)), asyncio.create_task(_keep_tidy(container))]
+            # Before anyone is let in. On a small server, a first question that has to share the processor with
+            # this takes many times longer.
+            await _warm_up(container)
+            tidying = asyncio.create_task(_keep_tidy(container))
             yield
-            for task in tasks:
-                task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
+            tidying.cancel()
+            await asyncio.gather(tidying, return_exceptions=True)
 
     app = FastAPI(title="Memora", version="0.1.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins, allow_methods=["GET", "POST", "DELETE"],

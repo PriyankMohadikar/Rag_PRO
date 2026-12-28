@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 BATCH_SIZE = 50
 ATTEMPTS = 3
 # The free tier counts texts per minute. A visitor won't wait long for an answer, but a long document can.
-QUESTION_PATIENCE_S = 8.0
+QUESTION_PATIENCE_S = 15.0
 PASSAGES_PATIENCE_S = 900.0
 
 
@@ -82,7 +82,9 @@ class GeminiEmbedder:
                     break
             if failures >= ATTEMPTS or time.monotonic() + wait > give_up_at:
                 break
+            logger.info("Embedding will be tried again in %.0f s: %s", wait, problem)
             await asyncio.sleep(wait)
+        logger.warning("Embedding failed: %s", problem)
         raise ServiceUnavailable("The search model is busy or out of quota right now. Try again in a few minutes.") from RuntimeError(problem)
 
 
