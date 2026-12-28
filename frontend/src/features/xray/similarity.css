@@ -1,0 +1,6 @@
+.similarity { display: grid; gap: 9px; }
+.similarity__track { position: relative; height: 12px; border-radius: 6px; background: var(--sunk); }
+.similarity__track i { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--ink-2) 70%, var(--sunk)); transform-origin: left; }
+.similarity__track[data-enough] i { background: var(--action); }
+.similarity__track u { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--panel); }
+.similarity span { font-size: 0.9375rem; color: var(--ink-2); }

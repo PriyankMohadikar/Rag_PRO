@@ -1,0 +1,21 @@
+.answer { display: grid; gap: 14px; }
+.answer__row { display: grid; grid-template-columns: minmax(0, 1fr) 30px; gap: 18px; align-items: start; }
+.answer__row p { font-size: 1.125rem; line-height: 1.62; overflow-wrap: anywhere; }
+.answer__row[data-mark] p { cursor: pointer; }
+.answer__row mark {
+  color: inherit; padding: 2px 5px; margin: 0 -5px; border-radius: var(--r-mark);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: color-mix(in srgb, var(--mark) 34%, transparent);
+  transition: background-color 180ms ease;
+}
+.answer__row[data-active] mark { background: color-mix(in srgb, var(--mark) 82%, transparent); }
+[data-theme='dark'] .answer__row mark { background: color-mix(in srgb, var(--mark-line) 24%, transparent); }
+[data-theme='dark'] .answer__row[data-active] mark { background: var(--mark); color: var(--mark-ink); }
+
+.answer__number { position: relative; width: 30px; height: 30px; margin-top: 1px; border-radius: 10px; font-size: 0.9375rem; transition: box-shadow 140ms ease; }
+.answer__number::after { content: ''; position: absolute; inset: -8px; }
+.answer__row[data-active] .answer__number { box-shadow: 0 0 0 2px var(--mark-line); }
+@media (hover: hover) and (pointer: fine) {
+  .answer__row[data-mark]:not([data-active]):hover mark { background: color-mix(in srgb, var(--mark) 60%, transparent); }
+  [data-theme='dark'] .answer__row[data-mark]:not([data-active]):hover mark { background: color-mix(in srgb, var(--mark-line) 42%, transparent); }
+}

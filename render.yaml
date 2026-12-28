@@ -1,0 +1,35 @@
+# Render Blueprint for the API. In Render: New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: folio-cloud-api
+    runtime: python
+    plan: free
+    # Next to a Supabase project in ap-southeast-1 (Singapore). Keep the two in the same place.
+    region: singapore
+    rootDir: backend
+    # The reranker model is downloaded now, so a server waking from sleep doesn't have to.
+    buildCommand: uv sync --frozen --no-dev && uv run --no-dev python -m scripts.download_model
+    startCommand: uv run --no-dev uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # Everything below is typed into Render's dashboard and never committed.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      # The Vercel address, such as https://folio-cloud.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # Start with 0, ask one question, and use the number the API then writes to its log.
+      - key: TRUSTED_PROXIES
+        sync: false
