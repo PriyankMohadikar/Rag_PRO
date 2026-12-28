@@ -65,6 +65,23 @@ async def test_a_sentence_that_leans_on_the_one_before_is_quoted_with_it():
     assert result.citations[0].quote == "Trips under 500 euros need no approval. Anything above that needs your lead's approval."
 
 
+async def test_table_rows_are_cited_whole_and_read_with_their_column_names():
+    table = [hit("Columns: Battery | Lasts | GWP100\nLithium | 4,000 cycles | 12\nFlow | 15,000 cycles | 9", "Storage")]
+    replies = reply(("Flow batteries last 15,000 cycles.", ["A2"]), ("Lithium has a GWP100 of 12.", ["A1"]), ("Lithium lasts 5,000 cycles.", ["A1"]))
+    result = [w async for w in write_answer("Which lasts longer?", table, ModelRouter([ScriptedModel(replies)]))][-1]
+    assert [c.quote for c in result.citations] == ["Flow | 15,000 cycles | 9", "Lithium | 4,000 cycles | 12"]
+    assert [s.text for s in result.segments] == [
+        "Flow batteries last 15,000 cycles.", "Lithium has a GWP100 of 12.", "Lithium: Lasts 4,000 cycles; GWP100 12."]
+
+
+async def test_two_rows_that_are_compared_are_quoted_with_what_lies_between():
+    table = [hit("Columns: Battery | Lasts\nLithium | 4,000 cycles\nLead | 500 cycles\nFlow | 15,000 cycles", "Storage")]
+    text = "Lithium lasts 4,000 cycles and flow 15,000."
+    result = [w async for w in write_answer("Compare them", table, ModelRouter([ScriptedModel(reply((text, ["A1", "A3"])))]))][-1]
+    assert [s.text for s in result.segments] == [text]
+    assert result.citations[0].quote == "Lithium | 4,000 cycles\nLead | 500 cycles\nFlow | 15,000 cycles"
+
+
 def scored(*scores: float) -> list[Hit]:
     hits = [hit(f"Rule {i}.") for i in range(len(scores))]
     for h, score in zip(hits, scores):

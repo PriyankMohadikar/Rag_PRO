@@ -22,7 +22,7 @@
 .passage { position: sticky; top: 24px; align-self: start; padding: 20px 22px; border-radius: 14px; background: var(--sunk); overflow: hidden; }
 .passage h3 { display: flex; align-items: flex-start; gap: 9px; font-size: 1.0625rem; line-height: 1.35; overflow-wrap: anywhere; }
 .passage > div > p { margin-top: 4px; font-size: 0.9375rem; }
-.passage blockquote { margin: 14px 0 16px; font: 400 1.0625rem/1.6 var(--font-doc); max-height: 330px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; overflow-wrap: anywhere; }
+.passage blockquote { margin: 14px 0 16px; font: 400 1.0625rem/1.6 var(--font-doc); max-height: 330px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; overflow-wrap: anywhere; white-space: pre-line; }
 .passage mark { background: var(--mark); color: var(--mark-ink); padding: 1px 3px; margin: 0 -3px; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 @media (max-width: 1100px) { .report__pair { grid-template-columns: minmax(0, 1fr); } .passage { position: relative; top: 0; } }

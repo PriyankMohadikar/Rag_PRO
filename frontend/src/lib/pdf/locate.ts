@@ -8,7 +8,8 @@ export interface Box {
 /**
  * Finds a quote inside rendered page text and returns one box per line,
  * relative to `root`. Whitespace and line-end hyphens are ignored, because
- * PDFs break words and lines wherever they like.
+ * PDFs break words and lines wherever they like. So are the marks the backend
+ * adds between table cells (|) and before powers (^).
  */
 export function locate(root: HTMLElement, quote: string): Box[] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
@@ -49,4 +50,4 @@ export function locate(root: HTMLElement, quote: string): Box[] {
   return lines
 }
 
-const SKIP = /[\s\u00ad\u2010-]/
+const SKIP = /[\s\u00ad\u2010|^-]/

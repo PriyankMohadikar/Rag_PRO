@@ -7,7 +7,7 @@ from app.core.config import Settings
 from app.db.pool import to_vector
 from app.providers.embeddings.gemini import Embedder
 from app.providers.rerank.base import Reranker
-from app.services.ingestion.chunk import sentences
+from app.services.ingestion.chunk import columns, join, sentences
 
 # One passage is the clear winner when it scores at least this much and the next one at most that much.
 CLEAR_SCORE = 0.5
@@ -65,13 +65,16 @@ class Retriever:
         return ranked
 
     async def best_words(self, question: str, hit: Hit) -> str:
-        """The two neighbouring sentences that fit the question best. A rule and its exception usually sit side by side."""
+        """The two neighbouring sentences that fit the question best, or the one row of a table.
+
+        A rule and its exception usually sit side by side. Two rows are about different things."""
         split = sentences(hit.content)
-        pairs = [" ".join(split[i : i + 2]) for i in range(max(1, len(split) - 1))]
+        names = columns(hit.content)
+        pairs = split if names else [join(split[i : i + 2], hit.content) for i in range(max(1, len(split) - 1))]
         if len(pairs) == 1:
             return pairs[0]
         heading = " > ".join(hit.heading_path)
-        scores = await self._reranker.score(question, [f"{heading}\n{p}" for p in pairs])
+        scores = await self._reranker.score(question, ["\n".join(x for x in (heading, names, p) if x) for p in pairs])
         return pairs[scores.index(max(scores))]
 
 

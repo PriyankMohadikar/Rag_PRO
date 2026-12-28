@@ -8,7 +8,8 @@ from dataclasses import dataclass, field
 from app.providers.llm.base import Message
 from app.providers.llm.router import ModelRouter
 from app.schemas.api import AnswerSegment, Citation
-from app.services.ingestion.chunk import sentences
+from app.services.ingestion.chunk import COLUMNS, columns, join, sentences
+from app.services.ingestion.extract import CELL
 from app.services.retrieval.search import Hit
 
 from .numbers import numbers
@@ -16,6 +17,7 @@ from .numbers import numbers
 # The viewer has three highlighter colours.
 MAX_CITATIONS = 3
 MAX_QUOTED_SENTENCES = 3
+MAX_QUOTED_ROWS = 6
 # "Anything above that needs approval" says nothing without the sentence before it.
 _LEANS_BACK = re.compile(r"\b(that|this|these|those|it|they|them|above|below|otherwise)\b", re.I)
 
@@ -27,6 +29,7 @@ Reply with JSON only: {"answer": [{"cite": ["A1"], "text": "one sentence"}]}
 - "cite" comes first and holds the labels of the sentences that prove the text. Use several only when they are neighbours, such as ["A1", "A2"].
 - If the question has two parts, write a separate sentence for each, with its own "cite".
 - Use only what the sentences say. Never add outside knowledge, and never guess a number, date or name.
+- Some labelled lines are rows of a table. The line "Columns:" above them says what each part of a row is. Write a full sentence with the value that was asked for, keep its digits as they are, and never copy a whole row.
 - Rules for similar things may sit side by side. Use the one for exactly what was asked.
 - If the sentences answer only part of the question, answer that part.
 - If they do not answer it, reply {"answer": []}.
@@ -45,6 +48,7 @@ async def write_answer(question: str, hits: list[Hit], router: ModelRouter) -> A
     split = [sentences(h.content) for h in hits]
     context = "\n\n".join(
         f"{h.document_name}, page {h.page}, {' > '.join(h.heading_path) or 'no heading'}\n"
+        + (f"{columns(h.content)}\n" if columns(h.content) else "")
         + "\n".join(f"[{_label(i, j)}] {s}" for j, s in enumerate(split[i]))
         for i, h in enumerate(hits))
     messages: list[Message] = [
@@ -119,27 +123,41 @@ def _build(items: list, question: str, hits: list[Hit], split: list[list[str]]) 
     for item in items:
         body = " ".join(str(item.get("text") or "").split()) if isinstance(item, dict) else ""
         # A claim without evidence is dropped, never shown.
-        evidence = _evidence(item.get("cite"), split) if body else []
+        evidence = _evidence(item.get("cite"), split, [bool(columns(h.content)) for h in hits]) if body else []
         for i, (passage, first, last) in enumerate(evidence):
             hit = hits[passage]
-            quote = " ".join(split[passage][first : last + 1])
-            stated = numbers(f"{' '.join(hit.heading_path)} {question}")
+            quote = join(split[passage][first : last + 1], hit.content)
+            stated = numbers(f"{' '.join(hit.heading_path)} {columns(hit.content)} {question}")
             proven = numbers(body) <= stated | numbers(quote)
             if not proven and first > 0 and last - first + 1 < MAX_QUOTED_SENTENCES and _LEANS_BACK.search(split[passage][first]):
-                quote = f"{split[passage][first - 1]} {quote}"
+                quote = join([split[passage][first - 1], quote], hit.content)
                 proven = numbers(body) <= stated | numbers(quote)
             if i == 0 and proven:
                 _add(written, hit, quote, body)
                 break
             # It states a number this evidence doesn't, or mixes two sources in one sentence.
             # The sources' own words are always right, and quoting each keeps both halves of the answer.
-            _add(written, hit, quote, quote)
+            quote_source(written, hit, quote)
     return written
 
 
 def quote_source(written: Written, hit: Hit, quote: str) -> None:
     """Adds a passage's own words as one more sentence of the answer."""
-    _add(written, hit, quote, quote)
+    _add(written, hit, quote, _readable(quote, columns(hit.content)))
+
+
+def _readable(quote: str, names: str) -> str:
+    """The rows of a table with each value next to the name of its column. Other text stays as it is."""
+    if not names:
+        return quote
+    titles = names.removeprefix(COLUMNS).split(CELL)
+    rows = []
+    for row in quote.split("\n"):
+        cells = row.split(CELL)
+        if len(cells) == len(titles):
+            cells = [cells[0] + ": " + "; ".join(f"{t} {c}" for t, c in zip(titles[1:], cells[1:]))]
+        rows.append(", ".join(cells).rstrip(".") + ".")
+    return " ".join(rows)
 
 
 def _add(written: Written, hit: Hit, quote: str, text: str) -> None:
@@ -153,7 +171,7 @@ def _add(written: Written, hit: Hit, quote: str, text: str) -> None:
     written.segments.append(AnswerSegment(text=text, citation=citation.n))
 
 
-def _evidence(labels: object, split: list[list[str]]) -> list[tuple[int, int, int]]:
+def _evidence(labels: object, split: list[list[str]], tables: list[bool]) -> list[tuple[int, int, int]]:
     """Turns labels into one unbroken run of sentences per passage: (passage, first, last)."""
     found: list[tuple[int, int]] = []
     for label in labels if isinstance(labels, list) else [labels]:
@@ -165,6 +183,10 @@ def _evidence(labels: object, split: list[list[str]]) -> list[tuple[int, int, in
     runs = []
     for passage in dict.fromkeys(p for p, _ in found):
         cited = [s for p, s in found if p == passage]
+        if tables[passage] and max(cited) - min(cited) < MAX_QUOTED_ROWS:
+            # Comparing two rows of a table takes both, and a quote is one unbroken piece of the page.
+            runs.append((passage, min(cited), max(cited)))
+            continue
         first = last = cited[0]
         while first - 1 in cited and last - first + 1 < MAX_QUOTED_SENTENCES:
             first -= 1
