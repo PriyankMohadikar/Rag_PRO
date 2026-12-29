@@ -44,7 +44,7 @@ class Entry:
 
 
 # Raise this when answers are written differently, so none from before are reused.
-ANSWERS_VERSION = 4
+ANSWERS_VERSION = 5
 
 
 class AnswerCache:
@@ -112,13 +112,13 @@ _DECISIVE = frozenset(
     "min max first last all any only".split())
 
 
-def same_question(question: str, entry: Entry, ranked: list[UUID], context_size: int) -> bool:
+def same_question(question: str, entry: Entry, best: UUID | None, context: set[UUID]) -> bool:
     """Similar wording is not enough. Both questions must state the same numbers and conditions, and lead to the same evidence."""
     return (
         numbers(question) == numbers(entry.question)
         and _decisive(question) == _decisive(entry.question)
-        and bool(ranked) and ranked[0] == entry.top_passage
-        and entry.cited <= set(ranked[:context_size])
+        and best == entry.top_passage
+        and entry.cited <= context
     )
 
 

@@ -41,6 +41,7 @@ function Report({ answer, documentName, isExample }: { answer: Answer; documentN
   const { trace, citations } = answer
   const [picked, setPicked] = useState<Candidate | null>(trace.candidates.find((c) => c.citation) ?? trace.candidates[0] ?? null)
   const total = trace.stages.reduce((sum, s) => sum + s.ms, 0)
+  const beside = citations.filter((c) => trace.candidates.every((x) => x.passage.id !== c.passageId))
   const reused = trace.cache.outcome === 'exact' || trace.cache.outcome === 'similar'
 
   return (
@@ -69,6 +70,7 @@ function Report({ answer, documentName, isExample }: { answer: Answer; documentN
               ? 'This search ran when the answer was first written.'
               : `${count(trace.passagesSearched, 'passage')} searched, ${trace.candidates.length} compared closely, ${citations.length || 'none'} quoted.`}{' '}
             Follow a line from left to right. The coloured ones were quoted.
+            {beside.length > 0 && ` Not in the list: quote ${beside.map((c) => c.n).join(' and ')}, from right beside a found passage in the same section.`}
           </p>
           <div className="report__pair">
             <RankChart

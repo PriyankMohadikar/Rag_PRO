@@ -7,6 +7,7 @@ import pytest
 
 from app.providers.llm.router import ModelRouter
 from app.services.cache import Entry, same_question
+from app.services.retrieval.search import Hit
 
 from .conftest import SAMPLES
 from .fakes import ScriptedModel
@@ -235,8 +236,8 @@ async def test_similar_questions_are_reused_only_with_the_same_evidence(api, mod
 def test_numbers_and_conditions_make_it_another_question(other, same):
     top = uuid.uuid4()
     entry = Entry(uuid.uuid4(), "What is the fee for a trip over 5 days?", uuid.uuid4(), top, {top}, None, 0.99)
-    assert same_question(other, entry, [top], 5) is same
-    assert not same_question(other, entry, [uuid.uuid4(), top], 5), "the best passage must be the same one"
+    assert same_question(other, entry, top, {top}) is same
+    assert not same_question(other, entry, uuid.uuid4(), {top}), "the best passage must be the same one"
 
 
 async def test_changing_documents_drops_reuse_and_removal_leaves_no_quotes(api, models, services):
@@ -280,3 +281,24 @@ async def test_question_limit_follows_the_address_and_cannot_be_faked(api, model
     refused = await status("10.9.9.9, 203.0.113.9")
     assert refused.status_code == 429 and "Wait a minute" in refused.json()["detail"] and 1 <= int(refused.headers["retry-after"]) <= 60
     assert (await status("203.0.113.10")).status_code == 200
+
+
+async def test_the_best_passages_bring_their_neighbours_from_the_same_section(services, tmp_path):
+    """A long section is cut in pieces, and a piece often makes no sense without the one before."""
+    text = [f"Rule {i} of the workshop says that tool number {i} is put back on its own hook before the door is locked." for i in range(1, 25)]
+    path = tmp_path / "rules.md"
+    path.write_text("# Tools\n\n" + " ".join(text) + "\n\n# Parking\n\nBicycles stand in the yard behind the workshop.\n", "utf-8")
+    assert await services.ingestion.add_to_library("Workshop rules", path)
+    try:
+        rows = await services.pool.fetch(
+            """select p.*, d.name from folio.passages p join folio.documents d on d.id = p.document_id
+               where d.name = 'Workshop rules' order by position""")
+        *tools, parking = [Hit(id=r["id"], document_id=r["document_id"], document_name=r["name"], page=r["page"],
+                               heading_path=r["heading_path"], content=r["content"], keyword_rank=1, similarity_rank=1, fused_rank=1) for r in rows]
+        assert len(tools) >= 3
+        retriever = services.assistant._retriever
+        middle = await retriever.context([tools[1], parking])
+        assert [h.id for h in middle] == [*(t.id for t in tools[:3]), parking.id], "in reading order, and nothing twice"
+        assert [h.id for h in await retriever.context([tools[-1]])] == [t.id for t in tools[-2:]], "another heading stays out"
+    finally:
+        await services.pool.execute("delete from folio.documents where name = 'Workshop rules'")

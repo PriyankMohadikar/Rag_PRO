@@ -61,6 +61,8 @@ class Settings(BaseSettings):
     lane_size: int = 20
     rerank_size: int = 20
     context_size: int = 5
+    # How many of the best passages bring along the ones before and after them in the same section.
+    neighbour_size: int = 2
     history_turns: int = 1
     cache_threshold: float = 0.95
 

@@ -14,7 +14,7 @@ flowchart LR
   S --> K[Rerank top 20]
   K --> E{Similar question,<br/>same evidence?}
   E -- yes --> A
-  E -- no --> L[Groq, OpenRouter or Gemini<br/>writes from the best 5]
+  E -- no --> L[Groq, OpenRouter or Gemini<br/>writes from the best 5<br/>and their neighbours]
   L --> A
 ```
 
@@ -52,6 +52,30 @@ cd backend && uv run pytest
 Backend tests need no keys. They use a real Postgres with pgvector, which starts
 by itself, and the real reranker. Only the embedding and language models are stand-ins.
 
+## Does it answer correctly?
+
+```bash
+cd backend && uv run python -m evals.run --neighbours 0 2
+```
+
+This asks 30 questions with known answers about four fictional documents, using the real models and a database
+of its own on your computer. It needs the Gemini and Groq keys. The first run takes about 15 minutes, because it waits for Groq's
+free limit, and it uses about half of the 100 answers a day that Groq gives
+this model, which the app shares. After that, saved replies are used. Result with `openai/gpt-oss-120b`:
+
+| | Without neighbours | With neighbours |
+|---|---|---|
+| Answers in sections that were cut (9) | 8 | **9** |
+| Answers in one passage of a long section (7) | 7 | 7 |
+| Answers in short sections (8) | 8 | 8 |
+| Not in the documents, and said so (6) | 6 | 6 |
+| **All 30** | **29** | **30** |
+| Tokens a question | 1,045 | 1,083 |
+
+The one difference is "How long must a room be aired after a class B spill?": twenty minutes without neighbours, which is
+the general rule, and an hour with them, which is right. It came out the same way when asked again. The documents are
+short, so this shows that neighbours help, not how good answers are on any document.
+
 ## How a question is answered
 
 1. **Rewrite.** A follow-up becomes a complete question. Questions that are already complete skip the model.
@@ -60,7 +84,10 @@ by itself, and the real reranker. Only the embedding and language models are sta
 3. **Search.** Postgres runs keyword and vector search together and fuses the two rankings.
 4. **Rerank.** A small cross-encoder inside the API reorders the best 20 passages. If a very similar
    question led to the same evidence, with the same numbers and conditions, its answer is reused.
-5. **Answer.** The model sees the best 5 as labelled sentences. It names its evidence first and then
+5. **Add the neighbours.** Search works best on small passages, but a long section is cut into several, and one can
+   start with "For class B this is an hour". So the best 2 passages bring along the ones just before and
+   after them, if they are under the same heading, in reading order.
+6. **Answer.** The model sees these passages as labelled sentences. It names its evidence first and then
    writes, so each word appears on screen already tied to its source. It never types
    a quote, so every highlight is word for word. A claim without evidence is dropped, and a number
    its evidence doesn't contain is replaced by the source's own sentence. If one passage is clearly the best
@@ -104,6 +131,7 @@ backend/
     schemas/           the wire format
     services/          ingestion, retrieval, generation, and the assistant that joins them
   scripts/setup.py     prepares a new Supabase project
+  evals/               30 questions with known answers, and the program that scores them
   tests/
 supabase/migrations/   tables and the hybrid search function, in their own schema, "folio" (the app's first name)
 frontend/src/

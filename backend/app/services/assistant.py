@@ -77,12 +77,13 @@ class Assistant:
         yield StageEvent(stage="rerank")
         with run.timed("rerank"):
             hits = await self._retriever.rerank(asked.question, hits)
+            context = await self._retriever.context(hits)
 
         decision = CacheDecision(outcome="skipped" if skip_cache else "miss", threshold=threshold)
         if near and not skip_cache:
             decision.similarity, decision.nearest_question = round(near.similarity, 4), _own(near, visitor)
             if near.similarity >= threshold:
-                if same_question(asked.question, near, [h.id for h in hits], self._settings.context_size):
+                if same_question(asked.question, near, hits[0].id if hits else None, {h.id for h in context}):
                     decision.outcome = "similar"
                     await self._cache.count_hit(near)
                     for event in _emit(run.answer(near.answer, decision)):
@@ -99,7 +100,7 @@ class Assistant:
         written = Written()
         shown: list[SegmentEvent] = []
         with run.timed("answer"):
-            async for written in write_answer(asked.question, hits[: self._settings.context_size], self._answer_router):
+            async for written in write_answer(asked.question, context, self._answer_router):
                 now = _segments(written.segments, written.citations)
                 for i, event in enumerate(now):
                     if i >= len(shown) or event != shown[i]:
