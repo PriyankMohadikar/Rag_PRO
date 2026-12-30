@@ -288,6 +288,11 @@ async def test_an_upload_that_lands_mid_question_never_enters_the_shared_cache(a
     assert not await services.pool.fetchval("select count(*) from folio.answer_cache where answer::text like '%garden gate%'")
 
 
+async def test_uptime_monitors_can_check_the_server(api):
+    for method in ("GET", "HEAD"):
+        assert (await api.request(method, "/health")).status_code == 200
+
+
 async def test_question_limit_follows_the_address_and_cannot_be_faked(api, models):
     models(answer=[ANSWER])
 

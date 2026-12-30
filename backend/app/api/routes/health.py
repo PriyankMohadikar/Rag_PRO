@@ -6,6 +6,8 @@ from app.schemas.api import PublicConfig
 router = APIRouter(tags=["health"])
 
 
+# Free uptime monitors send HEAD.
+@router.head("/health", include_in_schema=False)
 @router.get("/health")
 async def health(services: Services) -> dict[str, str]:
     """Touches the database too, so one scheduled ping keeps both the server and a free Supabase project awake."""
