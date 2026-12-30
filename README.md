@@ -2,8 +2,9 @@
 
 Ask your documents a question and see the exact lines the answer came from.
 
-**Status:** the frontend and backend run together on real services (Gemini, Groq
-and Supabase). They have not been deployed yet.
+**Try it live: [memora-ten-steel.vercel.app](https://memora-ten-steel.vercel.app)**, no sign-up needed.
+It runs on free servers, so the first load can take about a minute. Uploads are deleted
+after 24 hours. Free AI services read them, so add nothing confidential.
 
 ```mermaid
 flowchart LR
@@ -116,7 +117,8 @@ only as keyed hashes, for two days. All limits are settings in `backend/app/core
 1. **Supabase:** fill in `backend/.env` and run `scripts.setup` once.
 2. **Render:** New > Blueprint, pick this repository, and type in the keys it asks for.
 3. **Vercel:** import the repository with root directory `frontend`, and set `VITE_API_URL` to the Render address.
-4. Set `CORS_ORIGINS` on Render to the Vercel address, and the GitHub repository variable `API_URL` to the Render address.
+4. Set `CORS_ORIGINS` on Render to the Vercel address, and `API_URL` in `.github/workflows/keep-awake.yml` to the Render address.
+   GitHub can start scheduled runs hours late, so also let a free monitor open `/health` every 5 minutes.
 5. Ask one question, then set `TRUSTED_PROXIES` to the number in Render's log. Until then all visitors share one limit.
 
 ## Layout

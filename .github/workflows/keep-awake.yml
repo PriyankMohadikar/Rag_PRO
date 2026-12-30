@@ -1,5 +1,5 @@
 # Render's free servers sleep after 15 quiet minutes and free Supabase projects pause after a quiet week.
-# /health touches both. Set the repository variable API_URL to switch this on.
+# /health touches both. GitHub can start scheduled runs hours late, so this alone doesn't keep the server awake.
 # GitHub turns scheduled workflows off after 60 days without a commit; it emails you first.
 name: Keep awake
 on:
@@ -9,9 +9,9 @@ on:
 
 jobs:
   ping:
-    if: vars.API_URL != ''
+    if: github.repository == 'PriyankMohadikar/Rag_PRO'
     runs-on: ubuntu-latest
     steps:
       - run: curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 90 "$API_URL/health"
         env:
-          API_URL: ${{ vars.API_URL }}
+          API_URL: https://memora-api-v2qg.onrender.com
