@@ -240,6 +240,25 @@ def test_numbers_and_conditions_make_it_another_question(other, same):
     assert not same_question(other, entry, uuid.uuid4(), {top}), "the best passage must be the same one"
 
 
+@pytest.mark.parametrize(("first", "second", "same"), [
+    ("How much would the bond lose if rates rise by 1%?", "How much would the bond gain if rates fall by 1%?", False),
+    ("Do prices increase if rates fall?", "Do prices fall if rates increase?", False),
+    ("Which one is faster, A or B?", "Which one is slower, A or B?", False),
+    ("Is remote work legal?", "Is remote work illegal?", False),
+    ("How much unpaid leave do I get?", "How much paid leave do I get?", False),
+    ("How do I turn on two-factor login?", "How do I turn off two-factor login?", False),
+    ("What happens to bonds when rates rise?", "What happens to bonds when rates increase?", True),
+    ("How much would the bond lose if rates rise by 1%?", "If rates rise by 1%, how much would the bond lose?", True),
+    ("How do I turn on two-factor login?", "How do I enable two-factor login?", True),
+    ("Am I allowed to work from home?", "Can I work from home?", True),
+])
+def test_the_opposite_question_is_another_question(first, second, same):
+    """They read almost alike to the embedding model, and lead to the same page."""
+    top = uuid.uuid4()
+    for asked, other in ((first, second), (second, first)):
+        assert same_question(other, Entry(uuid.uuid4(), asked, uuid.uuid4(), top, {top}, None, 0.97), top, {top}) is same
+
+
 async def test_changing_documents_drops_reuse_and_removal_leaves_no_quotes(api, models, services):
     models(answer=[ANSWER])
     question = "What does the calibration sticker show?"

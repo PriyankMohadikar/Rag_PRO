@@ -111,12 +111,61 @@ _DECISIVE = frozenset(
     "not no never without except before after during while until since over under above below more less most least minimum maximum "
     "min max first last all any only".split())
 
+# Opposites also read almost alike. Words on one side mean the same here. A side left empty is what a question means anyway.
+_OPPOSITES = """
+up rise rises rising rose risen raise raises raised raising increase increases increased increasing grow grows growing grew growth high higher highest \
+| down fall falls falling fell fallen decrease decreases decreased decreasing drop drops dropped dropping decline declines declined declining reduce reduces reduced reducing reduction \
+low lower lowest
+gain gains gained gaining profit profits win wins won | lose loses losing lost loss losses
+large larger largest big bigger biggest | small smaller smallest
+longer longest | shorter shortest
+fast faster fastest quick quicker quickest | slow slower slowest
+better best | worse worst
+hot hotter hottest warm warmer warmest | cold colder coldest cool cooler coolest
+early earlier earliest | late later latest
+old older oldest | new newer newest
+start starts started starting begin begins began beginning | end ends ended ending finish finishes finished stop stops stopped
+open opens opened opening | close closes closed closing
+buy buys buying bought buyer buyers | sell sells selling sold seller sellers
+add adds added adding | remove removes removed removing delete deletes deleted deleting
+send sends sending sent | receive receives received receiving
+borrow borrows borrowed borrower | lend lends lent lender
+deposit deposits deposited | withdraw withdraws withdrawn withdrawal withdrawals
+credit credited | debit debited
+arrive arrives arrived arrival | depart departs departed departure
+accept accepts accepted approve approves approved | reject rejects rejected refuse refuses refused deny denies denied
+| off disable disables disabled disabling
+| forbid forbids forbidden prohibit prohibits prohibited ban bans banned
+public | private
+internal | external
+inside indoors | outside outdoors
+domestic | international abroad
+import imports imported importing | export exports exported exporting
+input inputs | output outputs
+entry enter enters entering | exit exits exiting
+encrypt encrypts encrypted encrypting encryption | decrypt decrypts decrypted decrypting decryption
+full | part partial partly
+positive | negative
+same | different
+top | bottom
+front | back
+left | right
+success succeed succeeds succeeded pass passes passed | failure fail fails failed
+advantage advantages benefit benefits pros | disadvantage disadvantages drawback drawbacks cons
+"""
+_SIDES = {word: (pair, side)
+          for pair, line in enumerate(_OPPOSITES.strip().splitlines())
+          for side, words in enumerate(line.split("|"))
+          for word in words.split()}
+_NEGATING = ("un", "in", "im", "il", "ir", "dis", "non", "mis")
+
 
 def same_question(question: str, entry: Entry, best: UUID | None, context: set[UUID]) -> bool:
     """Similar wording is not enough. Both questions must state the same numbers and conditions, and lead to the same evidence."""
     return (
         numbers(question) == numbers(entry.question)
         and _decisive(question) == _decisive(entry.question)
+        and not _opposite(question, entry.question)
         and best == entry.top_passage
         and entry.cited <= context
     )
@@ -129,6 +178,20 @@ def question_key(question: str) -> str:
 def _decisive(question: str) -> set[str]:
     words = set(re.findall(r"\w+", re.sub(r"n['’]t\b", " not", question.lower())))
     return {"during" if w == "while" else w for w in _DECISIVE & words}
+
+
+def _opposite(a: str, b: str) -> bool:
+    """Whether the two point in different directions, such as a rise and a fall, or paid and unpaid."""
+    one, two = (re.findall(r"\w+", x.lower()) for x in (a, b))
+    if _directions(one) != _directions(two):
+        return True
+    negated = {prefix + word for prefix in _NEGATING for word in set(one) ^ set(two)}
+    return bool(negated & (set(one) ^ set(two)))
+
+
+def _directions(words: list[str]) -> list[tuple[int, int]]:
+    # Order counts within a pair: a price that rises when rates fall is not one that falls when they rise.
+    return sorted((_SIDES[w] for w in words if w in _SIDES), key=lambda found: found[0])
 
 
 def _entry(row: asyncpg.Record | None) -> Entry | None:
