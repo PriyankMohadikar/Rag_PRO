@@ -198,3 +198,17 @@ async def test_a_local_model_replaces_every_hosted_one():
             await rewriting.complete([], str, max_tokens=1)
     assert [(host, body["model"]) for host, body in sent] == [("localhost", "qwen3:4b")] * 2
     assert "response_format" in sent[0][1] and "response_format" not in sent[1][1]
+
+
+@pytest.mark.parametrize("question, sent", [
+    ("What is Climate Science?", "What do the documents say about Climate Science?"),
+    ("Explain the climate science,?", "What do the documents say about climate science?"),
+    ("What is marine science?", "What is marine science?"),
+    ("How much is climate science funded?", "How much is climate science funded?"),
+])
+async def test_what_is_a_section_about_is_asked_openly(question, sent):
+    """Without a definition in the text, the model found nothing for "what is" but answered "explain"."""
+    model = ScriptedModel(reply(("The climate depends on the energy budget.", ["A1"])))
+    climate = [hit("The climate depends on the energy budget.", "Section 7: Climate Science and Earth Systems")]
+    [w async for w in write_answer(question, climate, ModelRouter([model]))]
+    assert model.seen[0][-1]["content"].endswith(f"Question: {sent}")

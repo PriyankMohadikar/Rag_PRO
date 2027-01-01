@@ -44,7 +44,7 @@ class Entry:
 
 
 # Raise this when answers are written differently, so none from before are reused.
-ANSWERS_VERSION = 5
+ANSWERS_VERSION = 6
 
 
 class AnswerCache:

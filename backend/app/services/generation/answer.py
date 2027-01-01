@@ -21,6 +21,8 @@ MAX_QUOTED_ROWS = 6
 # "Anything above that needs approval" says nothing without the sentence before it.
 _LEANS_BACK = re.compile(r"\b(that|this|these|those|it|they|them|above|below|otherwise)\b", re.I)
 
+_ABOUT = re.compile(r"(?:what(?:\s+is|\s+are|['’]s)|explain|describe|define|tell me about)\s+(?:(?:the|a|an)\s+)?(.+?)[\s,.?!]*", re.I)
+
 _SYSTEM = """You answer questions about a set of documents, using only the labelled sentences you are given.
 
 Reply with JSON only: {"answer": [{"cite": ["A1"], "text": "one sentence"}]}
@@ -53,7 +55,7 @@ async def write_answer(question: str, hits: list[Hit], router: ModelRouter) -> A
         for i, h in enumerate(hits))
     messages: list[Message] = [
         {"role": "system", "content": _SYSTEM},
-        {"role": "user", "content": f"{context}\n\nQuestion: {question}"},
+        {"role": "user", "content": f"{context}\n\nQuestion: {_about_a_heading(question, hits)}"},
     ]
 
     def parse(text: str) -> Written:
@@ -70,6 +72,24 @@ async def write_answer(question: str, hits: list[Hit], router: ModelRouter) -> A
             written, completion = part
             written.tokens = completion.tokens
             yield written
+
+
+def _about_a_heading(question: str, hits: list[Hit]) -> str:
+    """Asks openly about a subject that is the name of a section.
+
+    To "what is climate science?" the model wants a definition, and without one it says that nothing was found, even
+    with the whole chapter in front of it. No rule in the prompt changed that."""
+    match = _ABOUT.fullmatch(question.strip())
+    if not match:
+        return question
+    subject = _words(match[1])
+    named = subject and any(subject <= _words(" ".join(h.heading_path)) for h in hits)
+    return f"What do the documents say about {match[1]}?" if named else question
+
+
+def _words(text: str) -> set[str]:
+    """Without the plural s, so "hotel" finds "Hotels"."""
+    return {w.removesuffix("s") for w in re.findall(r"\w+", text.lower())}
 
 
 def _label(passage: int, sentence: int) -> str:
